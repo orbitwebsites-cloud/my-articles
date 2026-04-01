@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="UTF-8"><title>AutoAffil - Auth Callback</title>
+  <style>body{font-family:sans-serif;max-width:600px;margin:100px auto;text-align:center;color:#333}</style>
+  </head>
+<body>
+  <h1>Authorization Complete</h1>
+<p>You have successfully authorized AutoAffil to access your TikTok account.</p>
+<p>You may close this window.</p>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) { document.querySelector('h1').textContent = 'Authorization Successful'; }
+    </script>
+</body></html>html>
+</script></p></p></h1>
+</body></style></title></head>
