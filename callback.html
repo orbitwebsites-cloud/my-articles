@@ -1,17 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head><meta charset="UTF-8"><title>AutoAffil - Auth Callback</title>
-  <style>body{font-family:sans-serif;max-width:600px;margin:100px auto;text-align:center;color:#333}</style>
+  <head>
+      <meta charset="UTF-8">
+      <title>AutoAffil - Auth Callback</title>
+    <style>
+          body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
+          pre { background: #000; padding: 15px; border-radius: 8px; word-break: break-all; white-space: pre-wrap; }
+          .label { color: #aaa; font-size: 12px; margin-top: 10px; }
+          .token { color: #0ff; font-size: 13px; }
+          .error { color: #f44; }
+          .success { color: #0f0; }
+          h2 { color: #fff; }
+        </style>
   </head>
-<body>
-  <h1>Authorization Complete</h1>
-<p>You have successfully authorized AutoAffil to access your TikTok account.</p>
-<p>You may close this window.</p>
-<script>
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get('code');
-  if (code) { document.querySelector('h1').textContent = 'Authorization Successful'; }
-    </script>
-</body></html>html>
-</script></p></p></h1>
-</body></style></title></head>
+  <body>
+      <h2>AutoAffil OAuth Callback</h2>
+    <div id="status">Processing...</div>div>
+    <div id="result"></div>div>
+  <script>
+    (async function() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const error = params.get('error');
+        const statusEl = document.getElementById('status');
+        const resultEl = document.getElementById('result');
+        if (error) { statusEl.innerHTML = '<span class="error">Error: ' + error + '</span>'; return; }
+        if (!code) { statusEl.innerHTML = '<span class="error">No code found.</span>'; return; }
+        statusEl.innerHTML = 'Exchanging code for token...';
+        try {
+              const resp = await fetch('https://api.x.com/2/oauth2/token', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                      body: new URLSearchParams({
+                                code: code,
+                                grant_type: 'authorization_code',
+                                client_id: 'MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ',
+                                redirect_uri: 'https://svqnmtn76r-lang.github.io/my-articles/callback.html',
+                                code_verifier: 'challenge'
+                      })
+              });
+              const data = await resp.json();
+              if (data.access_token) {
+                      statusEl.innerHTML = '<span class="success">SUCCESS! Copy the tokens below:</span>';
+                      resultEl.innerHTML =
+                                '<div class="label">ACCESS TOKEN:</div><pre class="token">' + data.access_token + '</pre>' +
+                                (data.refresh_token ? '<div class="label">REFRESH TOKEN:</div><pre class="token">' + data.refresh_token + '</pre>' : '') +
+                                '<div class="label">Expires in: ' + data.expires_in + 's | Scope: ' + data.scope + '</div>';
+              } else {
+                      statusEl.innerHTML = '<span class="error">Failed</span>';
+                      resultEl.innerHTML = '<pre class="error">' + JSON.stringify(data, null, 2) + '</pre>' +
+                                '<div class="label">Raw code (use with curl):</div><pre class="token">' + code + '</pre>';
+              }
+        } catch(err) {
+              statusEl.innerHTML = '<span class="error">Error: ' + err.message + '</span>';
+              resultEl.innerHTML = '<div class="label">Raw code (use with curl):</div><pre class="token">' + code + '</pre>';
+        }
+    })();
+  </script>
+  </body>
+</html>html>
+  </script></h2>
+  </body>
+    </style></title>
+  </head>
