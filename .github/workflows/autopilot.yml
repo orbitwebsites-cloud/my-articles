@@ -51,7 +51,7 @@ jobs:
               repo:  context.repo.repo,
               title: `【記事準備完了】${{ steps.generate.outputs.title }}`,
               body: [
-                '## 新しい記事が準備できました',
+                '@svqnmtn76r-lang 新しい記事が準備できました',
                 '',
                 `**タイトル:** ${{ steps.generate.outputs.title }}`,
                 `**タグ:** ${{ steps.generate.outputs.tags }}`,
