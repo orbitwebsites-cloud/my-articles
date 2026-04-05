@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   generate-and-publish:
@@ -40,30 +41,30 @@ jobs:
           git commit -m "Add article: ${{ steps.generate.outputs.title }}"
           git push
 
-      # ── 5. Gmail notification ──────────────────────────────────────────────
-      - name: Send Gmail notification
-        uses: dawidd6/action-send-mail@v3
+      # ── 5. GitHub Issue notification ───────────────────────────────────────
+      - name: Create GitHub Issue notification
+        uses: actions/github-script@v7
         with:
-          server_address: smtp.gmail.com
-          server_port:    465
-          username:       ${{ secrets.GMAIL_USER }}
-          password:       ${{ secrets.GMAIL_APP_PASSWORD }}
-          to:             hiro19820820@gmail.com
-          from:           Medium Autopilot <${{ secrets.GMAIL_USER }}>
-          subject:        "【記事準備完了】${{ steps.generate.outputs.title }}"
-          body: |
-            新しい記事が準備できました。
-
-            タイトル: ${{ steps.generate.outputs.title }}
-            タグ: ${{ steps.generate.outputs.tags }}
-            画像: ${{ steps.generate.outputs.image_url }}
-
-            GitHub Pages URL:
-            https://svqnmtn76r-lang.github.io/my-articles/${{ steps.generate.outputs.filename }}
-
-            ── 手順（約30秒）──────────────────────────
-            1. 上記URLをMediumの「Import a story」に貼り付け
-            2. タグをコピペ: ${{ steps.generate.outputs.tags }}
-            3. Publish
-            4. ダッシュボードに記録
-            ────────────────────────────────────────────
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo:  context.repo.repo,
+              title: `【記事準備完了】${{ steps.generate.outputs.title }}`,
+              body: [
+                '## 新しい記事が準備できました',
+                '',
+                `**タイトル:** ${{ steps.generate.outputs.title }}`,
+                `**タグ:** ${{ steps.generate.outputs.tags }}`,
+                `**画像:** ${{ steps.generate.outputs.image_url }}`,
+                '',
+                '**GitHub Pages URL:**',
+                'https://svqnmtn76r-lang.github.io/my-articles/${{ steps.generate.outputs.filename }}',
+                '',
+                '## 手順（約30秒）',
+                '1. 上記URLをMediumの「Import a story」に貼り付け',
+                '2. タグをコピペ: `${{ steps.generate.outputs.tags }}`',
+                '3. Publish',
+                '4. ダッシュボードに記録',
+              ].join('\n'),
+              labels: ['autopilot']
+            });
