@@ -1,0 +1,69 @@
+name: Medium Autopilot
+
+on:
+  schedule:
+    # 07:00 Brisbane (AEST UTC+10) = 21:00 UTC previous day
+    - cron: '0 21 * * *'
+  workflow_dispatch:   # 手動実行ボタン（テスト用）
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 1. Checkout ────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Setup Node.js ───────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # ── 3. Generate article ────────────────────────────────────────────────
+      - name: Generate article via Claude API
+        id: generate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/generate.js
+
+      # ── 4. Commit & push HTML ──────────────────────────────────────────────
+      - name: Commit and push article
+        run: |
+          git config user.name  "Medium Autopilot"
+          git config user.email "actions@github.com"
+          git add "${{ steps.generate.outputs.filename }}"
+          git commit -m "Add article: ${{ steps.generate.outputs.title }}"
+          git push
+
+      # ── 5. Gmail notification ──────────────────────────────────────────────
+      - name: Send Gmail notification
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port:    465
+          username:       ${{ secrets.GMAIL_USER }}
+          password:       ${{ secrets.GMAIL_APP_PASSWORD }}
+          to:             hiro19820820@gmail.com
+          from:           Medium Autopilot <${{ secrets.GMAIL_USER }}>
+          subject:        "【記事準備完了】${{ steps.generate.outputs.title }}"
+          body: |
+            新しい記事が準備できました。
+
+            タイトル: ${{ steps.generate.outputs.title }}
+            タグ: ${{ steps.generate.outputs.tags }}
+            画像: ${{ steps.generate.outputs.image_url }}
+
+            GitHub Pages URL:
+            https://svqnmtn76r-lang.github.io/my-articles/${{ steps.generate.outputs.filename }}
+
+            ── 手順（約30秒）──────────────────────────
+            1. 上記URLをMediumの「Import a story」に貼り付け
+            2. タグをコピペ: ${{ steps.generate.outputs.tags }}
+            3. Publish
+            4. ダッシュボードに記録
+            ────────────────────────────────────────────
