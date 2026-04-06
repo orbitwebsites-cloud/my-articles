@@ -9,8 +9,48 @@ async function main() {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY secret is not set');
 
+  // ─── 1b. Collect recent article titles to avoid repetition ──────────────
+  const recentTitles = [];
+  try {
+    const htmlFiles = fs.readdirSync(process.cwd())
+      .filter(f => f.endsWith('.html') && !['callback.html','privacy.html','tos.html'].includes(f))
+      .sort()
+      .slice(-12); // last 12 articles
+    for (const f of htmlFiles) {
+      const slug = f.replace(/-\d+\.html$/, '').replace(/-/g, ' ');
+      recentTitles.push(slug);
+    }
+  } catch (_) {}
+
+  // Topic categories to rotate through for variety
+  const TOPIC_CATEGORIES = [
+    'remote work and work-life balance',
+    'personal finance and investing',
+    'mental health and burnout prevention',
+    'leadership and management',
+    'learning new skills quickly',
+    'building side income streams',
+    'sleep science and performance',
+    'social media and digital habits',
+    'relationships and communication',
+    'health and fitness habits',
+    'creativity and problem solving',
+    'AI tools and practical applications',
+    'career transitions and job hunting',
+    'minimalism and simplicity',
+    'decision making and thinking clearly',
+  ];
+
+  // Pick a category based on day of year for rotation
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const category = TOPIC_CATEGORIES[dayOfYear % TOPIC_CATEGORIES.length];
+
+  const avoidSection = recentTitles.length > 0
+    ? `\n\nDO NOT write about these recently covered topics (pick something clearly different):\n${recentTitles.map(t => `- ${t}`).join('\n')}`
+    : '';
+
   // ─── 2. Call Claude API ─────────────────────────────────────────────────
-  console.log('Calling Claude API...');
+  console.log(`Calling Claude API (category: ${category})...`);
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -20,11 +60,11 @@ async function main() {
     },
     body: JSON.stringify({
       model:      'claude-haiku-4-5-20251001',
-      max_tokens: 800,
-      system:     'You are a concise Medium writer. Write engaging, human-sounding articles. Avoid AI buzzwords.',
+      max_tokens: 900,
+      system:     'You are a concise Medium writer. Write engaging, human-sounding articles. Avoid AI buzzwords. Vary your angle — use personal stories, counterintuitive insights, and concrete examples.',
       messages: [{
         role:    'user',
-        content: 'Write a Medium article about AI or productivity for 2025. Start the response with "TITLE: " followed by the article title, then write the article body in Markdown.'
+        content: `Write a Medium article focused on: ${category}. The article should be practical, specific, and offer a fresh take that readers haven't heard before. Aim for 600-800 words. Start the response with "TITLE: " followed by the article title, then write the article body in Markdown.${avoidSection}`
       }]
     })
   });
@@ -102,9 +142,11 @@ async function main() {
   if (combined.match(/tech|software|coding|programming|developer|digital|app|platform/))            tags.push('Technology');
   if (combined.match(/startup|business|entrepreneur|company|corporate|enterprise|strategy/))        tags.push('Entrepreneurship');
   if (combined.match(/money|income|salary|revenue|earn|invest|wealth|financial|passive/))           tags.push('Finance');
-  if (combined.match(/health|mental|stress|wellbeing|wellness|burnout|balance|mindful/))            tags.push('Mental Health');
+  if (combined.match(/health|mental|stress|wellbeing|wellness|burnout|balance|mindful|sleep|rest|recover/)) tags.push('Mental Health');
   if (combined.match(/leader|manage|team|remote|hybrid|culture|organization/))                      tags.push('Leadership');
-  if (combined.match(/learn|skill|growth|improve|develop|education|course|master/))                 tags.push('Self Improvement');
+  if (combined.match(/learn|skill|growth|improve|develop|education|course|master|creativit|problem.solv/)) tags.push('Self Improvement');
+  if (combined.match(/relationship|communicat|social|connect|friend|partner|network|dating/))       tags.push('Relationships');
+  if (combined.match(/minimali|simple|simplif|declutter|less is more|essentiali/))                  tags.push('Minimalism');
   const fallbacks = ['Technology','Productivity','Self Improvement','Leadership','Innovation','Future Of Work','Career Advice'];
   for (const f of fallbacks) {
     if (tags.length >= 5) break;
@@ -126,6 +168,13 @@ async function main() {
   else if (t.match(/learn|skill|education/))              picsumId = '256';
   else if (t.match(/remote|hybrid/))                      picsumId = '365';
   else if (t.match(/leader|manage|team/))                 picsumId = '433';
+  else if (t.match(/sleep|rest|recover/))                 picsumId = '274';
+  else if (t.match(/relationship|communicat|dating/))     picsumId = '453';
+  else if (t.match(/social media|digital habit/))         picsumId = '96';
+  else if (t.match(/creat|design|art|innovat/))           picsumId = '175';
+  else if (t.match(/minimal|simple|declutter/))           picsumId = '236';
+  else if (t.match(/decision|think|logic|reason/))        picsumId = '404';
+  else if (t.match(/side.income|freelanc|consult/))       picsumId = '259';
   else picsumId = String((title.length * 7 + 100) % 900 + 1);
 
   const imageUrl = `https://picsum.photos/id/${picsumId}/1200/630`;
