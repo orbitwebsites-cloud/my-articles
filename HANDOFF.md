@@ -1,6 +1,6 @@
 # Medium Autopilot + SNS全自動化 — Claude Code 引き継ぎドキュメント
 
-最終更新: 2026-04-07
+最終更新: 2026-04-08
 担当: Claude Sonnet 4.6
 
 ---
@@ -275,6 +275,7 @@ cronへの登録（毎日 06:50 Brisbane = 20:50 UTC）：
 | TikTok動画 | GitHub Actionsでは動画ファイル生成不可 → ローカルのsns-affiliate-systemで補完 |
 | GitHub Actionsのcron遅延 | 不定期にスキップ → Claude Codeのローカルcronで二重化 |
 | CronJob 7日制限 | 6日ごとの自動再設定ジョブで対応 |
+| 記事トピック重複 | 修正済み（2026-04-08）: 15カテゴリ日付ローテーション + 直近12記事をプロンプトに渡して回避 |
 
 ---
 
