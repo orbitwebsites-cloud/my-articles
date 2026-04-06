@@ -216,12 +216,29 @@ async function main() {
     '</html>'
   ].join('\n');
 
-  // ─── 10. Write files ─────────────────────────────────────────────────────
+  // ─── 10. SNS Repurpose Hooks (repurpose.js が参照) ──────────────────────
+  // Xスレッド用: 記事本文の最初の意味ある一文
+  const xHook = (() => {
+    const firstMeaningfulLine = body.split('\n').find(l => l.trim().length > 40 && !l.trim().startsWith('#'));
+    return (firstMeaningfulLine || title).trim().substring(0, 200);
+  })();
+
+  // TikTok用: 検索ワード形式のフック
+  const tiktokHook = `Here's what nobody tells you about: ${title.substring(0, 50)}`;
+
+  // YouTube Short用: 逆張り系フック
+  const ytShortHook = `Most people get ${title.split(' ')[0] || 'this'} completely wrong.`;
+
+  const articleUrl = `https://svqnmtn76r-lang.github.io/my-articles/${filename}`;
+
+  const snsHooks = { xHook, tiktokHook, ytShortHook, articleUrl };
+
+  // ─── 11. Write files ─────────────────────────────────────────────────────
   fs.writeFileSync(path.join(process.cwd(), filename), html, 'utf8');
   console.log(`HTML written: ${filename}`);
 
-  // Metadata for GitHub Actions steps
-  const meta = { title, filename, slug, tags, tagsStr, imageUrl, picsumId };
+  // Metadata for GitHub Actions steps (repurpose.js も参照)
+  const meta = { title, filename, slug, tags, tagsStr, imageUrl, picsumId, snsHooks };
   fs.writeFileSync(path.join(process.cwd(), 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
 
   // Export for GitHub Actions environment
@@ -231,10 +248,12 @@ async function main() {
     fs.appendFileSync(githubOutput, `filename=${filename}\n`);
     fs.appendFileSync(githubOutput, `tags=${tagsStr}\n`);
     fs.appendFileSync(githubOutput, `image_url=${imageUrl}\n`);
+    fs.appendFileSync(githubOutput, `article_url=${articleUrl}\n`);
   }
 
   console.log(`Tags: ${tagsStr}`);
   console.log(`Image: ${imageUrl}`);
+  console.log(`Article URL: ${articleUrl}`);
 }
 
 main().catch(err => { console.error(err.message); process.exit(1); });
