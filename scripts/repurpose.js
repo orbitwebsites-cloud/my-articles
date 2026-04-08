@@ -21,7 +21,7 @@ const ARGS        = process.argv.slice(2);
 const IS_PREVIEW  = ARGS.includes('--preview');
 const X_ONLY      = ARGS.includes('--x-only');
 const TIKTOK_ONLY = ARGS.includes('--tiktok-only');
-const POST_X      = !TIKTOK_ONLY;
+const POST_X      = false; // ⚠️ X account suspended 2026-04-08 — disabled until appeal approved
 const POST_TIKTOK = !X_ONLY;
 
 // ─── 2026 バイラル公式 ────────────────────────────────────────────────────────
