@@ -1,10 +1,7 @@
 name: Medium Autopilot
 
 on:
-  schedule:
-    # 07:00 Brisbane (AEST UTC+10) = 21:00 UTC previous day
-    - cron: '0 21 * * *'
-  workflow_dispatch:   # 手動実行ボタン（テスト用）
+  workflow_dispatch:   # ローカルCronCreate（07:03 Brisbane）からAPIで起動
 
 permissions:
   contents: write
