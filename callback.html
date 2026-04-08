@@ -1,65 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-      <meta charset="UTF-8">
-      <title>AutoAffil - Auth Callback</title>
-    <style>
-          body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
-          pre { background: #000; padding: 15px; border-radius: 8px; word-break: break-all; white-space: pre-wrap; }
-          .label { color: #aaa; font-size: 12px; margin-top: 10px; }
-          .token { color: #0ff; font-size: 13px; }
-          .error { color: #f44; }
-          .success { color: #0f0; }
-          h2 { color: #fff; }
-        </style>
-  </head>
-  <body>
-      <h2>AutoAffil OAuth Callback</h2>
-    <div id="status">Processing...</div>div>
-    <div id="result"></div>div>
+<head>
+  <meta charset="UTF-8">
+  <title>AutoAffil - Auth Callback</title>
+  <style>
+    body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
+    pre { background: #000; padding: 15px; border-radius: 8px; word-break: break-all; white-space: pre-wrap; }
+    .label { color: #aaa; font-size: 12px; margin-top: 10px; }
+    .token { color: #0ff; font-size: 18px; font-weight: bold; }
+    .error { color: #f44; }
+    .success { color: #0f0; }
+    h2 { color: #fff; }
+    .copy-btn { background:#0ff; color:#000; border:none; padding:8px 16px; cursor:pointer; border-radius:4px; margin-top:8px; font-size:14px; }
+  </style>
+</head>
+<body>
+  <h2>AutoAffil OAuth Callback</h2>
+  <div id="status">Processing...</div>
+  <div id="result"></div>
   <script>
-    (async function() {
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get('code');
-        const error = params.get('error');
-        const statusEl = document.getElementById('status');
-        const resultEl = document.getElementById('result');
-        if (error) { statusEl.innerHTML = '<span class="error">Error: ' + error + '</span>'; return; }
-        if (!code) { statusEl.innerHTML = '<span class="error">No code found.</span>'; return; }
-        statusEl.innerHTML = 'Exchanging code for token...';
-        try {
-              const resp = await fetch('https://api.x.com/2/oauth2/token', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                      body: new URLSearchParams({
-                                code: code,
-                                grant_type: 'authorization_code',
-                                client_id: 'MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ',
-                                redirect_uri: 'https://svqnmtn76r-lang.github.io/my-articles/callback.html',
-                                code_verifier: 'challenge'
-                      })
-              });
-              const data = await resp.json();
-              if (data.access_token) {
-                      statusEl.innerHTML = '<span class="success">SUCCESS! Copy the tokens below:</span>';
-                      resultEl.innerHTML =
-                                '<div class="label">ACCESS TOKEN:</div><pre class="token">' + data.access_token + '</pre>' +
-                                (data.refresh_token ? '<div class="label">REFRESH TOKEN:</div><pre class="token">' + data.refresh_token + '</pre>' : '') +
-                                '<div class="label">Expires in: ' + data.expires_in + 's | Scope: ' + data.scope + '</div>';
-              } else {
-                      statusEl.innerHTML = '<span class="error">Failed</span>';
-                      resultEl.innerHTML = '<pre class="error">' + JSON.stringify(data, null, 2) + '</pre>' +
-                                '<div class="label">Raw code (use with curl):</div><pre class="token">' + code + '</pre>';
-              }
-        } catch(err) {
-              statusEl.innerHTML = '<span class="error">Error: ' + err.message + '</span>';
-              resultEl.innerHTML = '<div class="label">Raw code (use with curl):</div><pre class="token">' + code + '</pre>';
-        }
-    })();
+  (async function() {
+    const params = new URLSearchParams(window.location.search);
+    const code  = params.get('code');
+    const state = params.get('state');
+    const error = params.get('error');
+    const statusEl = document.getElementById('status');
+    const resultEl = document.getElementById('result');
+
+    if (error) {
+      statusEl.innerHTML = '<span class="error">Error: ' + error + '</span>';
+      return;
+    }
+    if (!code) {
+      statusEl.innerHTML = '<span class="error">No code found in URL.</span>';
+      return;
+    }
+
+    // TikTok callback (state=affiliate_system)
+    if (state === 'affiliate_system') {
+      statusEl.innerHTML = '<span class="success">TikTok認証コード取得成功！</span>';
+      resultEl.innerHTML =
+        '<div class="label">以下のコードをコピーして、ターミナルで実行してください:</div>' +
+        '<pre class="token" id="tiktok-code">' + code + '</pre>' +
+        '<button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById(\'tiktok-code\').textContent).then(()=>this.textContent=\'Copied!\')">Copy Code</button>' +
+        '<div class="label" style="margin-top:20px">ターミナルコマンド:</div>' +
+        '<pre class="token">cd ~/sns-affiliate-system &amp;&amp; python3 main.py tiktok-auth ' + code + '</pre>';
+      return;
+    }
+
+    // X / Twitter callback
+    statusEl.innerHTML = 'Exchanging X code for token...';
+    try {
+      const resp = await fetch('https://api.x.com/2/oauth2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: code,
+          grant_type: 'authorization_code',
+          client_id: 'MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ',
+          redirect_uri: 'https://svqnmtn76r-lang.github.io/my-articles/callback.html',
+          code_verifier: 'challenge'
+        })
+      });
+      const data = await resp.json();
+      if (data.access_token) {
+        statusEl.innerHTML = '<span class="success">X Token取得成功！コピーしてください:</span>';
+        resultEl.innerHTML =
+          '<div class="label">ACCESS TOKEN:</div><pre class="token">' + data.access_token + '</pre>' +
+          (data.refresh_token ? '<div class="label">REFRESH TOKEN:</div><pre class="token">' + data.refresh_token + '</pre>' : '') +
+          '<div class="label">Expires in: ' + data.expires_in + 's | Scope: ' + data.scope + '</div>';
+      } else {
+        statusEl.innerHTML = '<span class="error">Token exchange failed</span>';
+        resultEl.innerHTML =
+          '<pre class="error">' + JSON.stringify(data, null, 2) + '</pre>' +
+          '<div class="label">Raw code:</div><pre class="token">' + code + '</pre>';
+      }
+    } catch(err) {
+      statusEl.innerHTML = '<span class="error">Error: ' + err.message + '</span>';
+      resultEl.innerHTML = '<div class="label">Raw code:</div><pre class="token">' + code + '</pre>';
+    }
+  })();
   </script>
-  </body>
-</html>html>
-  </script></h2>
-  </body>
-    </style></title>
-  </head>
+</body>
+</html>
