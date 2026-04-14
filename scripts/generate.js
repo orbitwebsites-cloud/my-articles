@@ -60,7 +60,7 @@ async function main() {
     },
     body: JSON.stringify({
       model:      'claude-haiku-4-5-20251001',
-      max_tokens: 900,
+      max_tokens: 1500,
       system:     'You are a concise Medium writer. Write engaging, human-sounding articles. Avoid AI buzzwords. Vary your angle — use personal stories, counterintuitive insights, and concrete examples.',
       messages: [{
         role:    'user',
@@ -190,7 +190,7 @@ async function main() {
   function toHtml(md) {
     let result = '';
     let paragraphLines = [];
-    let inList = false;
+    let listType = '';  // '' | 'ul' | 'ol'
 
     function flushParagraph() {
       if (paragraphLines.length > 0) {
@@ -198,40 +198,40 @@ async function main() {
         paragraphLines = [];
       }
     }
+    function closeList() {
+      if (listType) { result += `</${listType}>\n`; listType = ''; }
+    }
 
     for (const line of md.split('\n')) {
       const trimmed = line.trim();
       if (!trimmed) {
-        if (inList) { result += '</ul>\n'; inList = false; }
+        closeList();
         flushParagraph();
         continue;
       }
       if (trimmed.match(/^### /)) {
-        if (inList) { result += '</ul>\n'; inList = false; }
-        flushParagraph();
+        closeList(); flushParagraph();
         result += `<h3>${inline(trimmed.replace(/^###\s+/, ''))}</h3>\n`;
       } else if (trimmed.match(/^## /)) {
-        if (inList) { result += '</ul>\n'; inList = false; }
-        flushParagraph();
+        closeList(); flushParagraph();
         result += `<h2>${inline(trimmed.replace(/^##\s+/, ''))}</h2>\n`;
       } else if (trimmed.match(/^# /)) {
-        if (inList) { result += '</ul>\n'; inList = false; }
-        flushParagraph();
+        closeList(); flushParagraph();
         // skip h1 — already in <h1> tag
       } else if (trimmed.match(/^[-*] /)) {
         flushParagraph();
-        if (!inList) { result += '<ul>\n'; inList = true; }
+        if (listType !== 'ul') { closeList(); result += '<ul>\n'; listType = 'ul'; }
         result += `<li>${inline(trimmed.replace(/^[-*]\s+/, ''))}</li>\n`;
       } else if (trimmed.match(/^\d+\. /)) {
         flushParagraph();
-        if (!inList) { result += '<ol>\n'; inList = true; }
+        if (listType !== 'ol') { closeList(); result += '<ol>\n'; listType = 'ol'; }
         result += `<li>${inline(trimmed.replace(/^\d+\.\s+/, ''))}</li>\n`;
       } else {
-        if (inList) { result += '</ul>\n'; inList = false; }
+        closeList();
         paragraphLines.push(inline(trimmed));
       }
     }
-    if (inList) result += '</ul>\n';
+    closeList();
     flushParagraph();
     return result;
   }
