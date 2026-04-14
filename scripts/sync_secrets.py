@@ -62,15 +62,29 @@ def refresh_x_token(env: dict):
     """アクセストークンをリフレッシュ。成功したら新しいトークンを返す"""
     refresh_token = env.get("X_OAUTH2_REFRESH_TOKEN", "")
     client_id     = env.get("X_CLIENT_ID", "")
+    client_secret = env.get("X_CLIENT_SECRET", "")
     if not refresh_token or not client_id:
         print("  ⚠️  X_OAUTH2_REFRESH_TOKEN または X_CLIENT_ID が未設定")
         return None
 
-    body = f"grant_type=refresh_token&client_id={client_id}&refresh_token={refresh_token}"
+    body = f"grant_type=refresh_token&refresh_token={refresh_token}"
+    # confidential client: Basic Auth (client_id:client_secret)
+    if client_secret:
+        credentials = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+        auth_header = f"Basic {credentials}"
+    else:
+        # public client: client_id in body
+        body += f"&client_id={client_id}"
+        auth_header = None
+
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if auth_header:
+        headers["Authorization"] = auth_header
+
     req  = urllib.request.Request(
         "https://api.x.com/2/oauth2/token",
         data=body.encode(),
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        headers=headers,
         method="POST",
     )
     try:
