@@ -2,7 +2,7 @@ name: Medium Autopilot
 
 on:
   schedule:
-    - cron: '0 21 * * *'   # 毎日 07:00 Brisbane (AEST = UTC+10)
+    - cron: '30 20 * * *'  # 毎日 06:30 Brisbane (AEST = UTC+10)
   workflow_dispatch:         # 手動実行も可能
 
 permissions:

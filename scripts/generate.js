@@ -147,6 +147,7 @@ async function main() {
   if (combined.match(/learn|skill|growth|improve|develop|education|course|master|creativit|problem.solv/)) tags.push('Self Improvement');
   if (combined.match(/relationship|communicat|social|connect|friend|partner|network|dating/))       tags.push('Relationships');
   if (combined.match(/minimali|simple|simplif|declutter|less is more|essentiali/))                  tags.push('Minimalism');
+  tags.splice(5);  // cap at 5
   const fallbacks = ['Technology','Productivity','Self Improvement','Leadership','Innovation','Future Of Work','Career Advice'];
   for (const f of fallbacks) {
     if (tags.length >= 5) break;
