@@ -127,7 +127,7 @@ async function refreshXToken() {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type:    'refresh_token',
-      client_id:     process.env.X_CLIENT_ID     || '',
+      client_id:     'MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ',  // X PKCE app
       refresh_token: process.env.X_OAUTH2_REFRESH_TOKEN || '',
     }),
   });
