@@ -122,12 +122,18 @@ async function callLLM(systemPrompt, userPrompt, maxTokens = 1200) {
 // ─── X (Twitter) スレッド投稿 ─────────────────────────────────────────────────
 
 async function refreshXToken() {
+  const clientId     = process.env.X_CLIENT_ID     || '';
+  const clientSecret = process.env.X_CLIENT_SECRET || '';
+  const headers      = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  if (clientSecret) {
+    headers['Authorization'] = 'Basic ' + Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+  }
   const res = await fetch('https://api.x.com/2/oauth2/token', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers,
     body: new URLSearchParams({
       grant_type:    'refresh_token',
-      client_id:     'MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ',  // X PKCE app
+      ...(clientSecret ? {} : { client_id: clientId }),
       refresh_token: process.env.X_OAUTH2_REFRESH_TOKEN || '',
     }),
   });
