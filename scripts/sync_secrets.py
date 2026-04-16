@@ -29,6 +29,7 @@ except ImportError:
 
 REPO_OWNER = "svqnmtn76r-lang"
 REPO_NAME  = "my-articles"
+EXTRA_REPOS = ["autoaffil"]   # X tokens も同期するリポジトリ
 ENV_PATH   = os.path.expanduser("~/.env")
 
 # ─── .env 読み書き ─────────────────────────────────────────────────────────────
@@ -61,16 +62,21 @@ def save_env_key(key: str, value: str):
 def refresh_x_token(env: dict):
     """アクセストークンをリフレッシュ。成功したら新しいトークンを返す"""
     refresh_token = env.get("X_OAUTH2_REFRESH_TOKEN", "")
-    client_id     = "MkxDNEQ5Vll4UnF3ZmFQb2NMam06MTpjaQ"  # X PKCE app (callback.html と一致)
+    client_id     = env.get("X_CLIENT_ID", "")
     client_secret = env.get("X_CLIENT_SECRET", "")
     if not refresh_token or not client_id:
         print("  ⚠️  X_OAUTH2_REFRESH_TOKEN または X_CLIENT_ID が未設定")
         return None
 
-    # X app は public client (PKCE) → client_id を body に含める方式
-    body = f"grant_type=refresh_token&refresh_token={refresh_token}&client_id={client_id}"
-
+    body    = f"grant_type=refresh_token&refresh_token={refresh_token}"
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if client_secret:
+        # confidential client: Basic Auth
+        credentials = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+        headers["Authorization"] = f"Basic {credentials}"
+    else:
+        # public client: client_id in body
+        body += f"&client_id={client_id}"
 
     req  = urllib.request.Request(
         "https://api.x.com/2/oauth2/token",
@@ -123,26 +129,29 @@ def encrypt_secret(public_key_b64: str, value: str) -> str:
     encrypted = nacl_public.SealedBox(pk).encrypt(value.encode())
     return base64.b64encode(encrypted).decode()
 
-def update_github_secrets(gh_token: str, secrets: dict):
+def update_github_secrets(gh_token: str, secrets: dict, repos: list = None):
     """GitHub Secrets を一括更新"""
     if not HAS_NACL:
         print("  ⚠️  PyNaCl 未インストール → GitHub Secrets更新スキップ")
         print("      pip3 install PyNaCl を実行してください")
         return
 
-    # 公開鍵取得
-    pk_data = gh_request("GET", f"/repos/{REPO_OWNER}/{REPO_NAME}/actions/secrets/public-key", gh_token)
-    key_id, pub_key = pk_data["key_id"], pk_data["key"]
+    if repos is None:
+        repos = [REPO_NAME]
 
-    for name, value in secrets.items():
-        if not value:
-            continue
-        encrypted = encrypt_secret(pub_key, value)
-        gh_request("PUT", f"/repos/{REPO_OWNER}/{REPO_NAME}/actions/secrets/{name}", gh_token, {
-            "encrypted_value": encrypted,
-            "key_id": key_id,
-        })
-        print(f"  ✅ {name}: GitHub Secrets更新完了")
+    for repo in repos:
+        pk_data = gh_request("GET", f"/repos/{REPO_OWNER}/{repo}/actions/secrets/public-key", gh_token)
+        key_id, pub_key = pk_data["key_id"], pk_data["key"]
+
+        for name, value in secrets.items():
+            if not value:
+                continue
+            encrypted = encrypt_secret(pub_key, value)
+            gh_request("PUT", f"/repos/{REPO_OWNER}/{repo}/actions/secrets/{name}", gh_token, {
+                "encrypted_value": encrypted,
+                "key_id": key_id,
+            })
+            print(f"  ✅ {name}: GitHub Secrets更新完了 ({repo})")
 
 # ─── メイン ───────────────────────────────────────────────────────────────────
 
@@ -210,7 +219,8 @@ def main():
     if secrets_to_sync:
         print("\n  📤 GitHub Secrets を同期中...")
         try:
-            update_github_secrets(gh_token, secrets_to_sync)
+            all_repos = [REPO_NAME] + EXTRA_REPOS
+            update_github_secrets(gh_token, secrets_to_sync, repos=all_repos)
         except Exception as e:
             print(f"  ❌ GitHub Secrets同期エラー: {e}")
     else:
