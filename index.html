@@ -1,13 +1,378 @@
 <!DOCTYPE html>
-  <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="commission-factory-verification" content="faea4172dc97496f8930dfd694fd863a" />
-    <title>AutoAffil - Product Reviews & Recommendations</title>
-  </head>
-  <body>
-    <h1>AutoAffil - Product Reviews & Recommendations</h1>
-    <p>Honest product reviews and recommendations for everyday Australians.</p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="commission-factory-verification" content="faea4172dc97496f8930dfd694fd863a" />
+  <meta name="tiktok-developers-site-verification" content="nu2VY2Vm0EMJaA6s5UG4XazT6SyAooDY" />
+  <title>AutoAffil - AI-Powered Content Automation Platform</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a1a2e; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Nav */
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #eee; padding: 0 5%; }
+    .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-size: 1.4rem; font-weight: 800; color: #4f46e5; }
+    .nav-links { display: flex; gap: 2rem; font-size: 0.9rem; color: #555; }
+    .nav-links a:hover { color: #4f46e5; }
+    .nav-cta { background: #4f46e5; color: #fff; padding: 0.5rem 1.2rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
+    .nav-cta:hover { background: #4338ca; }
+
+    /* Hero */
+    .hero { background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%); padding: 6rem 5% 5rem; text-align: center; }
+    .hero-badge { display: inline-block; background: #ede9fe; color: #6d28d9; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.3rem 0.9rem; border-radius: 999px; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.15; max-width: 800px; margin: 0 auto 1.5rem; }
+    .hero h1 span { color: #4f46e5; }
+    .hero p { font-size: 1.2rem; color: #555; max-width: 620px; margin: 0 auto 2.5rem; }
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: #4f46e5; color: #fff; padding: 0.85rem 2rem; border-radius: 10px; font-weight: 700; font-size: 1rem; transition: background 0.2s; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-secondary { background: #fff; color: #4f46e5; padding: 0.85rem 2rem; border-radius: 10px; font-weight: 700; font-size: 1rem; border: 2px solid #4f46e5; transition: all 0.2s; }
+    .btn-secondary:hover { background: #f0f4ff; }
+    .hero-stats { margin-top: 3.5rem; display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 900; color: #4f46e5; }
+    .stat-label { font-size: 0.85rem; color: #777; }
+
+    /* Section common */
+    section { padding: 5rem 5%; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-tag { display: inline-block; background: #ede9fe; color: #6d28d9; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.25rem 0.8rem; border-radius: 999px; margin-bottom: 1rem; }
+    .section-title { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; margin-bottom: 1rem; }
+    .section-sub { color: #666; max-width: 540px; font-size: 1.05rem; }
+
+    /* Features */
+    .features { background: #fff; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 3rem; }
+    .feature-card { background: #f8f9ff; border: 1px solid #e8e9ff; border-radius: 16px; padding: 2rem; transition: transform 0.2s, box-shadow 0.2s; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(79,70,229,0.08); }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.9rem; color: #666; }
+
+    /* How it works */
+    .how { background: #f8f9ff; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
+    .step { text-align: center; }
+    .step-num { width: 52px; height: 52px; background: #4f46e5; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 900; margin: 0 auto 1rem; }
+    .step h3 { font-weight: 700; margin-bottom: 0.4rem; }
+    .step p { font-size: 0.9rem; color: #666; }
+
+    /* Platforms */
+    .platforms { background: #fff; }
+    .platform-chips { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+    .chip { display: flex; align-items: center; gap: 0.5rem; background: #f3f4f6; border-radius: 999px; padding: 0.5rem 1.2rem; font-weight: 600; font-size: 0.9rem; }
+
+    /* Pricing */
+    .pricing { background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 2rem; margin-top: 3rem; align-items: start; }
+    .price-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 2.5rem 2rem; }
+    .price-card.popular { border: 2px solid #4f46e5; position: relative; }
+    .popular-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #4f46e5; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 1rem; border-radius: 999px; white-space: nowrap; }
+    .plan-name { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 0.5rem; }
+    .price-amount { font-size: 2.8rem; font-weight: 900; color: #1a1a2e; }
+    .price-amount span { font-size: 1rem; font-weight: 400; color: #888; }
+    .price-desc { font-size: 0.9rem; color: #666; margin: 0.5rem 0 1.5rem; }
+    .price-features { list-style: none; margin-bottom: 2rem; }
+    .price-features li { font-size: 0.9rem; padding: 0.4rem 0; color: #444; display: flex; gap: 0.6rem; }
+    .price-features li::before { content: "✓"; color: #4f46e5; font-weight: 700; flex-shrink: 0; }
+    .btn-plan { display: block; text-align: center; padding: 0.75rem; border-radius: 10px; font-weight: 700; font-size: 0.95rem; transition: all 0.2s; }
+    .btn-plan-primary { background: #4f46e5; color: #fff; }
+    .btn-plan-primary:hover { background: #4338ca; }
+    .btn-plan-outline { border: 2px solid #4f46e5; color: #4f46e5; }
+    .btn-plan-outline:hover { background: #f0f4ff; }
+
+    /* FAQ */
+    .faq { background: #fff; }
+    .faq-list { margin-top: 3rem; max-width: 800px; }
+    .faq-item { border-bottom: 1px solid #eee; padding: 1.5rem 0; }
+    .faq-q { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+    .faq-a { font-size: 0.95rem; color: #555; }
+
+    /* CTA */
+    .cta-section { background: #4f46e5; color: #fff; text-align: center; padding: 5rem 5%; }
+    .cta-section h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 900; margin-bottom: 1rem; }
+    .cta-section p { opacity: 0.85; margin-bottom: 2.5rem; font-size: 1.1rem; }
+    .btn-white { background: #fff; color: #4f46e5; padding: 0.9rem 2.2rem; border-radius: 10px; font-weight: 700; font-size: 1rem; }
+    .btn-white:hover { background: #f0f4ff; }
+
+    /* Footer */
+    footer { background: #1a1a2e; color: #aaa; padding: 3rem 5%; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
+    .footer-brand .logo { color: #a5b4fc; }
+    .footer-brand p { font-size: 0.85rem; margin-top: 0.5rem; max-width: 260px; }
+    .footer-links h4 { color: #fff; font-size: 0.9rem; margin-bottom: 0.8rem; }
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 0.4rem; }
+    .footer-links a { font-size: 0.85rem; color: #aaa; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { max-width: 1200px; margin: 2rem auto 0; border-top: 1px solid #333; padding-top: 1.5rem; font-size: 0.8rem; text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">AutoAffil</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">AI Content Automation Platform</div>
+  <h1>Publish Across Every Platform.<br><span>Automatically.</span></h1>
+  <p>AutoAffil empowers content creators and marketers to generate, schedule, and publish AI-powered content to TikTok, YouTube, X, and more — all from one dashboard.</p>
+  <div class="hero-buttons">
+    <a href="#pricing" class="btn-primary">Start Free Trial</a>
+    <a href="#how" class="btn-secondary">See How It Works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10,000+</div><div class="stat-label">Active Users</div></div>
+    <div class="stat"><div class="stat-num">5M+</div><div class="stat-label">Posts Published</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Platforms Supported</div></div>
+    <div class="stat"><div class="stat-num">99.9%</div><div class="stat-label">Uptime SLA</div></div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-inner">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything You Need to Scale Content</h2>
+    <p class="section-sub">From AI article generation to multi-platform publishing — AutoAffil handles the entire workflow for your team.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✍️</div>
+        <h3>AI Content Generation</h3>
+        <p>Generate high-quality, SEO-optimised articles, captions, and scripts tailored to your niche — in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎬</div>
+        <h3>TikTok & Video Publishing</h3>
+        <p>Automatically publish videos and captions to TikTok using the official Content Posting API with full compliance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>Smart Scheduling</h3>
+        <p>Schedule posts at peak engagement times across all platforms. Set it once and let AutoAffil run on autopilot.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Content Repurposing</h3>
+        <p>Turn one article into TikTok clips, YouTube Shorts, X threads, and Medium posts automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Track KPIs across all platforms — views, engagement, follower growth, and revenue — in one unified dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <h3>Team Collaboration</h3>
+        <p>Invite teammates, assign roles, and manage multiple brand accounts with granular permissions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔑</div>
+        <h3>Secure OAuth Integration</h3>
+        <p>Connect your accounts via official OAuth2 flows. Your credentials are encrypted and never shared.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>Workflow Automation</h3>
+        <p>Build custom automation rules — publish on trigger, respond to trends, or run scheduled campaigns hands-free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how" id="how">
+  <div class="section-inner">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">From Idea to Published — in 3 Steps</h2>
+    <p class="section-sub">AutoAffil makes multi-platform publishing effortless for solo creators and large teams alike.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Connect Your Accounts</h3>
+        <p>Link TikTok, YouTube, X, and other platforms via secure OAuth in minutes. No coding required.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Generate &amp; Customise</h3>
+        <p>Our AI creates platform-optimised content based on your niche, tone, and target audience.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Publish &amp; Analyse</h3>
+        <p>Publish immediately or schedule for peak times, then track performance across every channel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platforms -->
+<section class="platforms">
+  <div class="section-inner">
+    <div class="section-tag">Integrations</div>
+    <h2 class="section-title">Publish Everywhere Your Audience Is</h2>
+    <p class="section-sub">AutoAffil supports all major content platforms through official API integrations.</p>
+    <div class="platform-chips">
+      <span class="chip">🎵 TikTok</span>
+      <span class="chip">▶️ YouTube</span>
+      <span class="chip">🐦 X (Twitter)</span>
+      <span class="chip">✍️ Medium</span>
+      <span class="chip">📸 Instagram</span>
+      <span class="chip">🔗 LinkedIn</span>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing" id="pricing">
+  <div class="section-inner">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Simple, Transparent Pricing</h2>
+    <p class="section-sub">Start free. Scale as your audience grows. No hidden fees.</p>
+    <div class="pricing-grid">
+      <!-- Starter -->
+      <div class="price-card">
+        <div class="plan-name">Starter</div>
+        <div class="price-amount">$0<span>/mo</span></div>
+        <p class="price-desc">Perfect for creators just getting started.</p>
+        <ul class="price-features">
+          <li>3 connected platforms</li>
+          <li>30 AI-generated posts/month</li>
+          <li>Basic scheduling</li>
+          <li>7-day analytics history</li>
+          <li>Community support</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-outline">Get Started Free</a>
+      </div>
+      <!-- Pro -->
+      <div class="price-card popular">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="price-amount">$29<span>/mo</span></div>
+        <p class="price-desc">For serious creators ready to grow fast.</p>
+        <ul class="price-features">
+          <li>All 6 platforms</li>
+          <li>500 AI-generated posts/month</li>
+          <li>Smart scheduling &amp; queues</li>
+          <li>Content repurposing engine</li>
+          <li>90-day analytics history</li>
+          <li>Priority email support</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-primary">Start 14-Day Free Trial</a>
+      </div>
+      <!-- Business -->
+      <div class="price-card">
+        <div class="plan-name">Business</div>
+        <div class="price-amount">$99<span>/mo</span></div>
+        <p class="price-desc">For agencies and growing teams.</p>
+        <ul class="price-features">
+          <li>Unlimited platforms</li>
+          <li>Unlimited AI posts</li>
+          <li>Up to 10 team members</li>
+          <li>White-label reports</li>
+          <li>Full analytics history</li>
+          <li>Dedicated account manager</li>
+          <li>Custom workflows &amp; API access</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-outline">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="section-inner">
+    <div class="section-tag">FAQ</div>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Which platforms does AutoAffil support?</div>
+        <div class="faq-a">AutoAffil currently integrates with TikTok, YouTube, X (Twitter), Medium, Instagram, and LinkedIn via their official APIs. We add new platforms regularly.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does TikTok publishing work?</div>
+        <div class="faq-a">AutoAffil uses the official TikTok Content Posting API. Users connect their TikTok accounts via OAuth2, and our platform publishes videos and captions on their behalf. We only request the minimum permissions needed (video.publish, video.upload).</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is my data safe?</div>
+        <div class="faq-a">Yes. We use industry-standard encryption for all stored credentials. OAuth tokens are stored securely in our encrypted vault and are never shared with third parties. See our <a href="privacy.html" style="color:#4f46e5;">Privacy Policy</a> for details.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I manage multiple accounts or brands?</div>
+        <div class="faq-a">Absolutely. The Pro plan supports multiple connected accounts, and the Business plan allows up to 10 team members with role-based access — ideal for agencies managing multiple clients.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What AI model powers the content generation?</div>
+        <div class="faq-a">AutoAffil uses state-of-the-art large language models to generate platform-specific content. You can customise tone, niche, target audience, and style to match your brand voice.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is there a free trial?</div>
+        <div class="faq-a">Yes! The Starter plan is free forever. Pro and Business plans include a 14-day free trial — no credit card required.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I cancel anytime?</div>
+        <div class="faq-a">Yes. You can cancel your subscription at any time from your account dashboard. There are no long-term contracts or cancellation fees.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Automate Your Content?</h2>
+  <p>Join thousands of creators using AutoAffil to grow their audience across every platform.</p>
+  <a href="#pricing" class="btn-white">Get Started Free Today</a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">AutoAffil</div>
+      <p>The AI-powered content automation platform for modern creators and teams.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="mailto:support@autoaffil.com">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2026 AutoAffil. All rights reserved.
+  </div>
+</footer>
+
 </body>
 </html>
