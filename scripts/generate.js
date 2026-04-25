@@ -13,7 +13,7 @@ async function main() {
   const recentTitles = [];
   try {
     const htmlFiles = fs.readdirSync(process.cwd())
-      .filter(f => f.endsWith('.html') && !['callback.html','privacy.html','tos.html'].includes(f))
+      .filter(f => f.endsWith('.html') && !['callback.html','privacy.html','tos.html','index.html','terms.html'].includes(f))
       .sort()
       .slice(-6); // last 6 articles
     for (const f of htmlFiles) {
@@ -22,35 +22,12 @@ async function main() {
     }
   } catch (_) {}
 
-  // Topic categories to rotate through for variety
-  const TOPIC_CATEGORIES = [
-    'remote work and work-life balance',
-    'personal finance and investing',
-    'mental health and burnout prevention',
-    'leadership and management',
-    'learning new skills quickly',
-    'building side income streams',
-    'sleep science and performance',
-    'social media and digital habits',
-    'relationships and communication',
-    'health and fitness habits',
-    'creativity and problem solving',
-    'AI tools and practical applications',
-    'career transitions and job hunting',
-    'minimalism and simplicity',
-    'decision making and thinking clearly',
-  ];
-
-  // Pick a category based on day of year for rotation
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-  const category = TOPIC_CATEGORIES[dayOfYear % TOPIC_CATEGORIES.length];
-
-  const avoidSection = recentTitles.length > 0
-    ? `\n\nDO NOT write about these recently covered topics (pick something clearly different):\n${recentTitles.map(t => `- ${t}`).join('\n')}`
-    : '';
+  const recentTitlesSection = recentTitles.length > 0
+    ? recentTitles.map(t => `- ${t}`).join('\n')
+    : '- none yet';
 
   // ─── 2. Call Claude API ─────────────────────────────────────────────────
-  console.log(`Calling Claude API (category: ${category})...`);
+  console.log('Calling Claude API...');
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -61,10 +38,59 @@ async function main() {
     body: JSON.stringify({
       model:      'claude-haiku-4-5-20251001',
       max_tokens: 800,
-      system:     'You are a concise Medium writer. Write engaging, human-sounding articles. Avoid AI buzzwords. Vary your angle — use personal stories, counterintuitive insights, and concrete examples.',
+      system: `You are a personal essay writer for Medium who specializes in two high-performing themes:
+
+THEME A — Psychology & Hidden Patterns of Human Behavior
+THEME B — Money, Work & The Lies We Tell Ourselves
+
+You write ONLY in first-person ("I", "my", "I've noticed", "I tried").
+Target read time: 2-3 minutes (500-700 words MAXIMUM. Never exceed 700 words.)
+You ALWAYS use specific numbers, timeframes, and real-feeling details.
+You ALWAYS challenge a common belief or assumption in your title.
+You NEVER use: "In conclusion", "Furthermore", "Leverage", "Delve into", "Utilize", "In today's world", "Additionally", "Optimal", "Facilitate".
+
+VIRAL TITLE FORMULA (rotate through these patterns — do NOT reuse the same pattern twice in a row):
+- "I [did specific thing] for [timeframe]. Here's What Nobody Tells You."
+- "The [Noun] Nobody Talks About (And Why It's Destroying Your [Life/Career/Money])"
+- "Stop [common advice]. Do This Instead."
+- "Why [common belief] Is Actually Making You [worse outcome]"
+- "The Real Reason You [relatable problem] (It's Not What You Think)"
+- "I Was Wrong About [topic]. Here's What Changed My Mind."
+
+STRUCTURE (strictly follow this every time):
+1. Hook (2-3 sentences max) — Start with a provocative statement or uncomfortable truth. Do NOT start with "I".
+2. The Setup — Personal story or observation that creates tension (100-150 words)
+3. The Insight — The counterintuitive truth or hidden pattern (150-200 words)
+4. What To Do — 2-3 concrete, specific steps (150-200 words)
+5. Closing — One memorable sentence that reframes everything
+
+OUTPUT FORMAT (strictly follow):
+TITLE: [your title here]
+---
+[article body, 500-700 words, no subheadings needed]`,
       messages: [{
         role:    'user',
-        content: `Write a Medium article focused on: ${category}. The article should be practical, specific, and offer a fresh take that readers haven't heard before. Aim for 600-800 words. Start the response with "TITLE: " followed by the article title, then write the article body in Markdown.${avoidSection}`
+        content: `Write a Medium article. Alternate between Theme A and Theme B.
+
+Theme A examples (do NOT copy — create original variations):
+- The reason you keep procrastinating is not laziness, it is fear of success
+- Why your productive morning routine is actually making you less effective
+- The hidden cost of being the reliable person in every group
+- What scrolling at night is really doing to your decision-making
+- The psychological trap of always needing to be right
+
+Theme B examples (do NOT copy — create original variations):
+- The salary negotiation mistake that costs you $50,000 over 10 years
+- Why passion is the worst career advice ever given
+- The real reason you cannot save money (it is not about discipline)
+- How hustle culture keeps you broke and too tired to notice
+- The financial conversation couples avoid until it is too late
+
+Recent titles to AVOID (do not write similar topics):
+${recentTitlesSection}
+
+Write the full article now. Follow the output format exactly (TITLE: then --- then body).
+Keep it under 700 words. Make it feel like a real person wrote it, not AI.`
       }]
     })
   });
@@ -85,35 +111,37 @@ async function main() {
                  || lines.find(l => l.trim().length > 0)
                  || '';
   const title = titleLine.replace(/^TITLE:\s*/i, '').trim();
-  const body  = lines.filter(l => !l.startsWith('TITLE:')).join('\n').trim();
+  const body  = lines
+    .filter(l => !l.startsWith('TITLE:') && l.trim() !== '---')
+    .join('\n').trim();
   if (!title) throw new Error('Could not extract title from Claude response');
   console.log(`Title: ${title}`);
 
   // ─── 4. Humanizer ───────────────────────────────────────────────────────
   let humanized = body;
   const replacements = [
-    [/\bIn conclusion,?/gi,           'To wrap things up,'],
+    [/\bIn conclusion,?/gi,           'Here is the thing —'],
     [/\bIn summary,?/gi,              'All in all,'],
     [/\bTo summarize,?/gi,            'In short,'],
-    [/\bFurthermore,?/gi,             'On top of that,'],
+    [/\bFurthermore,?/gi,             'And here is what makes it worse:'],
     [/\bMoreover,?/gi,                "What's more,"],
     [/\bAdditionally,?/gi,            'Also,'],
     [/\bConsequently,?/gi,            'As a result,'],
-    [/\bIt is worth noting that/gi,   'Worth mentioning:'],
-    [/\bIt's worth noting that/gi,    'Worth mentioning:'],
-    [/\bIt is important to/gi,        'Make sure to'],
+    [/\bIt is worth noting that/gi,   'Worth pausing on:'],
+    [/\bIt's worth noting that/gi,    'Worth pausing on:'],
+    [/\bIt is important to/gi,        'You need to'],
     [/\bIt's important to/gi,         'Make sure to'],
     [/\bIt is essential to/gi,        'You need to'],
     [/\bIt's essential to/gi,         'You need to'],
     [/\bAs we navigate/gi,            'As we deal with'],
     [/\bNavigating the/gi,            'Dealing with the'],
-    [/\bIn today's (world|landscape|era|digital age)/gi, 'These days,'],
+    [/\bIn today's (world|landscape|era|digital age)/gi, 'Right now,'],
     [/\bIn the (modern|current|contemporary) (world|era|landscape)/gi, 'Today,'],
     [/\bLeverage\b/g,                 'Use'],
     [/\bLeveraging\b/g,               'Using'],
     [/\bUtilize\b/g,                  'Use'],
     [/\bUtilizing\b/g,                'Using'],
-    [/\bDelve into\b/gi,              'Explore'],
+    [/\bDelve into\b/gi,              'Look at'],
     [/\bUnlock(ing)?\b/gi,            'Open up'],
     [/\bGame-changer\b/gi,            'big shift'],
     [/\bGame changer\b/gi,            'big shift'],
@@ -129,26 +157,44 @@ async function main() {
     [/\bFoster(ing)?\b/gi,            'Build'],
     [/\bEnhance\b/gi,                 'Improve'],
     [/\bEnhancing\b/gi,               'Improving'],
+    [/\bOptimal\b/gi,                 'Best'],
+    [/\bFacilitate\b/gi,              'Help'],
+    [/\bImplement\b/gi,               'Use'],
+    [/\bTransform\b/g,                'Change'],
   ];
   for (const [from, to] of replacements) humanized = humanized.replace(from, to);
 
-  // ─── 5. Tag generation (title + body) ───────────────────────────────────
+  // ─── 5. Tag generation ───────────────────────────────────────────────────
   const combined = (title + ' ' + body).toLowerCase();
   const tags = [];
-  if (combined.match(/\bai\b|artificial intelligence|machine learning|chatgpt|llm|automation/))     tags.push('Artificial Intelligence');
-  if (combined.match(/career|job|work week|workweek|hiring|employ|profession|workplace|office|audit/)) tags.push('Career Advice');
-  if (combined.match(/future|2025|2026|revolution|trend|next|emerging|transform/))                  tags.push('Future Of Work');
-  if (combined.match(/productiv|focus|habit|routine|efficiency|time management|4.day|four.day/))    tags.push('Productivity');
-  if (combined.match(/tech|software|coding|programming|developer|digital|app|platform/))            tags.push('Technology');
-  if (combined.match(/startup|business|entrepreneur|company|corporate|enterprise|strategy/))        tags.push('Entrepreneurship');
-  if (combined.match(/money|income|salary|revenue|earn|invest|wealth|financial|passive/))           tags.push('Finance');
-  if (combined.match(/health|mental|stress|wellbeing|wellness|burnout|balance|mindful|sleep|rest|recover/)) tags.push('Mental Health');
-  if (combined.match(/leader|manage|team|remote|hybrid|culture|organization/))                      tags.push('Leadership');
-  if (combined.match(/learn|skill|growth|improve|develop|education|course|master|creativit|problem.solv/)) tags.push('Self Improvement');
-  if (combined.match(/relationship|communicat|social|connect|friend|partner|network|dating/))       tags.push('Relationships');
-  if (combined.match(/minimali|simple|simplif|declutter|less is more|essentiali/))                  tags.push('Minimalism');
-  tags.splice(5);  // cap at 5
-  const fallbacks = ['Technology','Productivity','Self Improvement','Leadership','Innovation','Future Of Work','Career Advice'];
+
+  const tagRules = [
+    { pattern: /\bai\b|artificial intelligence|machine learning|chatgpt|llm|automation/, tag: 'Artificial Intelligence' },
+    { pattern: /career|job|hiring|workplace|profession|office/,                          tag: 'Career Advice' },
+    { pattern: /future|2025|2026|revolution|trend|emerging/,                             tag: 'Future Of Work' },
+    { pattern: /productiv|focus|habit|routine|efficiency|time management/,               tag: 'Productivity' },
+    { pattern: /money|income|salary|earn|debt|budget|wealth|financial|passive/,          tag: 'Finance' },
+    { pattern: /health|mental|stress|burnout|anxiety|wellbeing|balance|mindful/,        tag: 'Mental Health' },
+    { pattern: /relationship|partner|marriage|love|social|friend|dating/,               tag: 'Relationships' },
+    { pattern: /sleep|rest|recovery|energy|tired/,                                      tag: 'Health' },
+    { pattern: /psychology|mindset|brain|cognitive|behavior|procrastinat/,              tag: 'Psychology' },
+    { pattern: /learn|skill|growth|improve|develop|education|course|master/,            tag: 'Self Improvement' },
+    { pattern: /leader|manage|team|remote|hybrid|culture|organization/,                 tag: 'Leadership' },
+  ];
+
+  for (const { pattern, tag } of tagRules) {
+    if (combined.match(pattern) && !tags.includes(tag)) tags.push(tag);
+  }
+
+  // always add
+  for (const t of ['Mind', 'Life']) {
+    if (!tags.includes(t)) tags.push(t);
+  }
+
+  tags.splice(5);
+
+  // fallbacks to reach 5
+  const fallbacks = ['Self Improvement', 'Mind', 'Life', 'Society', 'Productivity', 'Mental Health', 'Psychology'];
   for (const f of fallbacks) {
     if (tags.length >= 5) break;
     if (!tags.includes(f)) tags.push(f);
@@ -156,28 +202,26 @@ async function main() {
 
   // ─── 6. Image (picsum.photos) ────────────────────────────────────────────
   const t = title.toLowerCase();
-  let picsumId;
-  if      (t.match(/audit|checklist|assess/))             picsumId = '1074';
-  else if (t.match(/4.day|four.day|work week/))           picsumId = '375';
-  else if (t.match(/\bai\b|artificial intelligence/))     picsumId = '180';
-  else if (t.match(/career|job|hiring/))                  picsumId = '342';
-  else if (t.match(/startup|entrepreneur/))               picsumId = '325';
-  else if (t.match(/productiv|efficiency/))               picsumId = '1055';
-  else if (t.match(/future|revolution|transform/))        picsumId = '0';
-  else if (t.match(/money|income|revenue|earn/))          picsumId = '210';
-  else if (t.match(/health|mental|wellbeing|burnout/))    picsumId = '593';
-  else if (t.match(/learn|skill|education/))              picsumId = '256';
-  else if (t.match(/remote|hybrid/))                      picsumId = '365';
-  else if (t.match(/leader|manage|team/))                 picsumId = '433';
-  else if (t.match(/sleep|rest|recover/))                 picsumId = '274';
-  else if (t.match(/relationship|communicat|dating/))     picsumId = '453';
-  else if (t.match(/social media|digital habit/))         picsumId = '96';
-  else if (t.match(/creat|design|art|innovat/))           picsumId = '175';
-  else if (t.match(/minimal|simple|declutter/))           picsumId = '236';
-  else if (t.match(/decision|think|logic|reason/))        picsumId = '404';
-  else if (t.match(/side.income|freelanc|consult/))       picsumId = '259';
-  else picsumId = String((title.length * 7 + 100) % 900 + 1);
+  const picsumMap = [
+    { pattern: /audit|checklist|assess/,              id: '1181671' },
+    { pattern: /4.day|four.day|work week/,            id: '375' },
+    { pattern: /\bai\b|artificial intelligence/,      id: '180' },
+    { pattern: /career|job|hiring/,                   id: '342' },
+    { pattern: /startup|entrepreneur/,                id: '3182776' },
+    { pattern: /productiv|efficiency/,                id: '1181' },
+    { pattern: /future|revolution/,                   id: '325' },
+    { pattern: /money|income|revenue|earn|debt/,      id: '210' },
+    { pattern: /health|mental|wellbeing|burnout/,     id: '1506' },
+    { pattern: /sleep|tired|rest/,                    id: '935743' },
+    { pattern: /relationship|partner|love/,           id: '1024' },
+    { pattern: /learn|skill|education/,               id: '159711' },
+    { pattern: /remote|hybrid/,                       id: '4226122' },
+    { pattern: /leader|manage|team/,                  id: '3182553' },
+    { pattern: /psychology|mindset|brain/,            id: '3756527' },
+  ];
 
+  const matched = picsumMap.find(({ pattern }) => t.match(pattern));
+  const picsumId = matched ? matched.id : String((title.length * 7 + 100) % 500 + 1);
   const imageUrl = `https://picsum.photos/id/${picsumId}/1200/630`;
 
   // ─── 7. Markdown → HTML ──────────────────────────────────────────────────
@@ -191,7 +235,7 @@ async function main() {
   function toHtml(md) {
     let result = '';
     let paragraphLines = [];
-    let listType = '';  // '' | 'ul' | 'ol'
+    let listType = '';
 
     function flushParagraph() {
       if (paragraphLines.length > 0) {
@@ -218,7 +262,6 @@ async function main() {
         result += `<h2>${inline(trimmed.replace(/^##\s+/, ''))}</h2>\n`;
       } else if (trimmed.match(/^# /)) {
         closeList(); flushParagraph();
-        // skip h1 — already in <h1> tag
       } else if (trimmed.match(/^[-*] /)) {
         flushParagraph();
         if (listType !== 'ul') { closeList(); result += '<ul>\n'; listType = 'ul'; }
@@ -266,32 +309,24 @@ async function main() {
     '</html>'
   ].join('\n');
 
-  // ─── 10. SNS Repurpose Hooks (repurpose.js が参照) ──────────────────────
-  // Xスレッド用: 記事本文の最初の意味ある一文
+  // ─── 10. SNS Repurpose Hooks ─────────────────────────────────────────────
   const xHook = (() => {
     const firstMeaningfulLine = body.split('\n').find(l => l.trim().length > 40 && !l.trim().startsWith('#'));
     return (firstMeaningfulLine || title).trim().substring(0, 200);
   })();
 
-  // TikTok用: 検索ワード形式のフック
   const tiktokHook = `Here's what nobody tells you about: ${title.substring(0, 50)}`;
-
-  // YouTube Short用: 逆張り系フック
   const ytShortHook = `Most people get ${title.split(' ')[0] || 'this'} completely wrong.`;
-
   const articleUrl = `https://svqnmtn76r-lang.github.io/my-articles/${filename}`;
-
   const snsHooks = { xHook, tiktokHook, ytShortHook, articleUrl };
 
   // ─── 11. Write files ─────────────────────────────────────────────────────
   fs.writeFileSync(path.join(process.cwd(), filename), html, 'utf8');
   console.log(`HTML written: ${filename}`);
 
-  // Metadata for GitHub Actions steps (repurpose.js も参照)
   const meta = { title, filename, slug, tags, tagsStr, imageUrl, picsumId, snsHooks };
   fs.writeFileSync(path.join(process.cwd(), 'meta.json'), JSON.stringify(meta, null, 2), 'utf8');
 
-  // Export for GitHub Actions environment
   const githubOutput = process.env.GITHUB_OUTPUT;
   if (githubOutput) {
     fs.appendFileSync(githubOutput, `title=${title}\n`);
