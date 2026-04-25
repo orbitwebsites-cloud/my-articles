@@ -15,7 +15,7 @@ async function main() {
     const htmlFiles = fs.readdirSync(process.cwd())
       .filter(f => f.endsWith('.html') && !['callback.html','privacy.html','tos.html'].includes(f))
       .sort()
-      .slice(-12); // last 12 articles
+      .slice(-6); // last 6 articles
     for (const f of htmlFiles) {
       const slug = f.replace(/-\d+\.html$/, '').replace(/-/g, ' ');
       recentTitles.push(slug);
@@ -60,7 +60,7 @@ async function main() {
     },
     body: JSON.stringify({
       model:      'claude-haiku-4-5-20251001',
-      max_tokens: 1500,
+      max_tokens: 800,
       system:     'You are a concise Medium writer. Write engaging, human-sounding articles. Avoid AI buzzwords. Vary your angle — use personal stories, counterintuitive insights, and concrete examples.',
       messages: [{
         role:    'user',
